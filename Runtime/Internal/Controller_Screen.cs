@@ -96,6 +96,28 @@ namespace Yamadev.YamaStream
             }
         }
 
+        void clearScreens()
+        {
+            for (int i = 0; i < _screens.Length; i++)
+            {
+                Object screen = _screens[i];
+                if (screen == null) continue;
+
+                switch (_screenTypes[i])
+                {
+                    case ScreenType.Renderer:
+                        ((Renderer)screen).SetPropertyBlock(new MaterialPropertyBlock(), 0);
+                        break;
+                    case ScreenType.RawImage:
+                        ((RawImage)screen).texture = null;
+                        break;
+                    case ScreenType.Material:
+                        ((Material)screen).SetTexture(_textureProperties[i], null);
+                        break;
+                }
+            }
+        }
+
         public void AddScreen(ScreenType screenType, Object screen, string textureProperty = "_MainTex")
         {
             foreach (Object obj in _screens)

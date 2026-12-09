@@ -34,6 +34,7 @@ namespace Yamadev.YamaStream.UI
         [SerializeField] ToggleGroup _modalVideoPlayerSelector;
         [SerializeField] Toggle _modalUnityPlayer;
         [SerializeField] Toggle _modalAVProPlayer;
+        [SerializeField] Toggle _modalImageViewer;
 
         // [Header("Animation")]
         [SerializeField] Animator _animator;
@@ -82,6 +83,7 @@ namespace Yamadev.YamaStream.UI
         [Header("Settings - Playback")]
         [SerializeField] Toggle _unityPlayer;
         [SerializeField] Toggle _avProPlayer;
+        [SerializeField] Toggle _imageViewer;
         [SerializeField] Slider _speedSlider;
         [SerializeField] Text _speedText;
         [SerializeField] RangeSlider _repeatSlider;
@@ -147,6 +149,7 @@ namespace Yamadev.YamaStream.UI
         [SerializeField] Text _loopPlayText2;
         [SerializeField] Text _shufflePlayText;
         [SerializeField] Text _shufflePlayText2;
+        [SerializeField] Text _imageViewerModalText;
         [SerializeField] Text _karaokeMember;
         [SerializeField] Text _settingsTitle;
         [SerializeField] Text _playback;
@@ -154,6 +157,7 @@ namespace Yamadev.YamaStream.UI
         [SerializeField] Text _other;
         [SerializeField] Text _videoPlayer;
         [SerializeField] Text _videoPlayerDesc;
+        [SerializeField] Text _imageViewerText;
         [SerializeField] Text _playbackSpeed;
         [SerializeField] Text _playbackSpeedDesc;
         [SerializeField] Text _slower;
@@ -308,6 +312,29 @@ namespace Yamadev.YamaStream.UI
             if (_modal != null) _modal.Close();
         }
 
+        public void SetImageViewer()
+        {
+            UpdateUI();
+            if (_controller.VideoPlayerType == VideoPlayerType.ImageViewer || !CheckPermission()) return;
+            if (_modal == null || (_controller.Stopped && !_controller.IsLoading))
+            {
+                SetImageViewerEvent();
+                return;
+            }
+            _modal.Title = i18n.GetValue("confirmChangePlayer");
+            _modal.Message = i18n.GetValue("confirmChangePlayerMessage");
+            _modal.CancelText = i18n.GetValue("cancel");
+            _modal.ExecuteText = i18n.GetValue("continue");
+            _modal.CloseEvent = UdonEvent.Empty();
+            _modal.ExecuteEvent = UdonEvent.New(this, nameof(SetImageViewerEvent));
+            _modal.Open(1);
+        }
+        public void SetImageViewerEvent()
+        {
+            _controller.VideoPlayerType = VideoPlayerType.ImageViewer;
+            if (_modal != null) _modal.Close();
+        }
+
         public void PlayUrl() => PlayUrlBase(_urlInputField);
         public void PlayUrlTop() => PlayUrlBase(_urlInputFieldTop);
         public void PlayUrlBase(VRCUrlInputField urlInputField)
@@ -347,6 +374,7 @@ namespace Yamadev.YamaStream.UI
             {
                 if (_modalUnityPlayer != null) _modalUnityPlayer.isOn = _controller.VideoPlayerType == VideoPlayerType.UnityVideoPlayer;
                 if (_modalAVProPlayer != null) _modalAVProPlayer.isOn = _controller.VideoPlayerType == VideoPlayerType.AVProVideoPlayer;
+                if (_modalImageViewer != null) _modalImageViewer.isOn = _controller.VideoPlayerType == VideoPlayerType.ImageViewer;
                 _modalVideoPlayerSelector.gameObject.SetActive(true);
             }
         }
@@ -359,6 +387,7 @@ namespace Yamadev.YamaStream.UI
         {
             if (_modalUnityPlayer != null && _modalUnityPlayer.isOn) return VideoPlayerType.UnityVideoPlayer;
             if (_modalAVProPlayer != null && _modalAVProPlayer.isOn) return VideoPlayerType.AVProVideoPlayer;
+            if (_modalImageViewer != null && _modalImageViewer.isOn) return VideoPlayerType.ImageViewer;
             return _controller.VideoPlayerType;
         }
 
@@ -608,6 +637,8 @@ namespace Yamadev.YamaStream.UI
         public void SetLanguageEnglish() =>SetLanguage("en");
         public void SetLanguageSpanish() => SetLanguage("es");
         public void SetLanguageUkranian() => SetLanguage("uk");
+        public void SetLanguageRussian() => SetLanguage("ru");
+        public void SetLanguageItalian() => SetLanguage("it");
 
         public void SetLanguage(string language)
         {
@@ -866,6 +897,7 @@ namespace Yamadev.YamaStream.UI
         {
             if (_unityPlayer != null) _unityPlayer.SetIsOnWithoutNotify(_controller.VideoPlayerType == VideoPlayerType.UnityVideoPlayer);
             if (_avProPlayer != null) _avProPlayer.SetIsOnWithoutNotify(_controller.VideoPlayerType == VideoPlayerType.AVProVideoPlayer);
+            if (_imageViewer != null) _imageViewer.SetIsOnWithoutNotify(_controller.VideoPlayerType == VideoPlayerType.ImageViewer);
         }
 
         void updatePlaybackView()
@@ -883,7 +915,7 @@ namespace Yamadev.YamaStream.UI
                 string notSetText = i18n.GetValue("notSet");
                 string startText = _controller.Repeat.ToRepeatStatus().GetStartTime() == 0 ? notSetText : TimeSpan.FromSeconds(_controller.Repeat.ToRepeatStatus().GetStartTime()).ToString(_timeFormat);
                 string endText = _controller.Repeat.ToRepeatStatus().GetEndTime() >= _controller.Duration || _controller.IsLive ? notSetText : TimeSpan.FromSeconds(_controller.Repeat.ToRepeatStatus().GetEndTime()).ToString(_timeFormat);
-                _repeatSlider.SliderLeft.SetValueWithoutNotify(_controller.IsLive || !_controller.IsPlaying ? 0f : Mathf.Clamp(_controller.Repeat.ToRepeatStatus().GetStartTime() / _controller.Duration, 0f, 1f));
+                _repeatSlider.SliderLeft.SetValueWithoutNotify(_controller.IsLive || !_controller.IsPlaying || _controller.Duration == 0f ? 0f :Mathf.Clamp(_controller.Repeat.ToRepeatStatus().GetStartTime() / _controller.Duration, 0f, 1f));
                 _repeatSlider.SliderRight.SetValueWithoutNotify(_controller.IsLive || !_controller.IsPlaying ? 1f : Mathf.Clamp(_controller.Repeat.ToRepeatStatus().GetEndTime() / _controller.Duration, 0f, 1f));
                 _repeatStartTime.text = $"{i18n.GetValue("start")}(A): {startText}";
                 _repeatEndTime.text = $"{i18n.GetValue("end")}(B): {endText}";
@@ -1034,6 +1066,7 @@ namespace Yamadev.YamaStream.UI
             if (_loopPlayText2 != null) _loopPlayText2.text = i18n.GetValue("loop");
             if (_shufflePlayText != null) _shufflePlayText.text = i18n.GetValue("shuffle");
             if (_shufflePlayText2 != null) _shufflePlayText2.text = i18n.GetValue("shuffle");
+            if (_imageViewerModalText != null) _imageViewerModalText.text = i18n.GetValue("imageViewer");
             if (_options != null) _options.text = i18n.GetValue("options");
             if (_settings != null) _settings.text = i18n.GetValue("settings");
             if (_karaokeMember != null) _karaokeMember.text = i18n.GetValue("karaokeMember");
@@ -1046,6 +1079,7 @@ namespace Yamadev.YamaStream.UI
             if (_other != null) _other.text = i18n.GetValue("other");
             if (_videoPlayer != null) _videoPlayer.text = $"{i18n.GetValue("videoPlayer")}<size=100>(Global)</size>";
             if (_videoPlayerDesc != null) _videoPlayerDesc.text = i18n.GetValue("videoPlayerDesc");
+            if (_imageViewerText != null) _imageViewerText.text = i18n.GetValue("imageViewer");
             if (_playbackSpeed != null) _playbackSpeed.text = $"{i18n.GetValue("playbackSpeed")}<size=100>(Global)</size>";
             if (_playbackSpeedDesc != null) _playbackSpeedDesc.text = i18n.GetValue("playbackSpeedDesc");
             if (_slower != null) _slower.text = i18n.GetValue("slower");

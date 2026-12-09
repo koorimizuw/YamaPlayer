@@ -10,9 +10,8 @@ namespace Yamadev.YamaStream
 {
     [RequireComponent(typeof(BaseVRCVideoPlayer))]
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
-    public class VideoPlayerHandle : UdonSharpBehaviour
+    public class VideoPlayerHandle : PlayerHandle
     {
-        [SerializeField] VideoPlayerType _videoPlayerType;
         [SerializeField] string _textureName = "_MainTex";
         [SerializeField] bool _useMaterial;
         // [SerializeField] bool _fixFlicker;
@@ -23,7 +22,6 @@ namespace Yamadev.YamaStream
         MaterialPropertyBlock _properties;
         Texture _texture;
         RenderTexture _blitTexture;
-        Listener _listener;
         bool _useFallbackHandle;
 
         VRCUrl _url = VRCUrl.Empty;
@@ -55,15 +53,9 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public Listener Listener
-        {
-            get => _listener;
-            set => _listener = value;
-        }
+        public override PlayerHandle FallbackHandle => _fallbackHandle;
 
-        public VideoPlayerHandle FallbackHandle => _fallbackHandle;
-
-        public bool UseFallbackHandle
+        public override bool UseFallbackHandle
         {
             get
             {
@@ -77,7 +69,7 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public bool IsPlaying
+        public override bool IsPlaying
         {
             get
             {
@@ -87,7 +79,7 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public bool IsLoading
+        public override bool IsLoading
         {
             get
             {
@@ -105,7 +97,7 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public float Duration
+        public override float Duration
         {
             get
             {
@@ -114,7 +106,7 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public float LastLoaded
+        public override float LastLoaded
         {
             get
             {
@@ -123,7 +115,7 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public bool Loop
+        public override bool Loop
         {
             get
             {
@@ -141,7 +133,7 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public float VideoTime
+        public override float VideoTime
         {
             get
             {
@@ -202,7 +194,7 @@ namespace Yamadev.YamaStream
         }
         #endregion
 
-        public void PlayUrl(VRCUrl url)
+        public override void PlayUrl(VRCUrl url)
         {
             if (UseFallbackHandle)
             {
@@ -215,7 +207,7 @@ namespace Yamadev.YamaStream
             BaseVideoPlayer.PlayURL(_url);
         }
 
-        public void Play()
+        public override void Play()
         {
             if (UseFallbackHandle)
             {
@@ -227,7 +219,7 @@ namespace Yamadev.YamaStream
             if (_listener != null) _listener.OnVideoPlay();
         }
 
-        public void Pause()
+        public override void Pause()
         {
             if (UseFallbackHandle)
             {
@@ -239,7 +231,7 @@ namespace Yamadev.YamaStream
             if (_listener != null) _listener.OnVideoPause();
         }
 
-        public void Stop()
+        public override void Stop()
         {
             if (UseFallbackHandle)
             {
@@ -253,8 +245,6 @@ namespace Yamadev.YamaStream
             if (_listener != null) _listener.OnVideoStop();
         }
 
-        public VideoPlayerType VideoPlayerType => _videoPlayerType;
-
         void createBlitTexture(int width, int height)
         {
             _blitTexture = VRCRenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB64, RenderTextureReadWrite.sRGB, 1);
@@ -262,7 +252,7 @@ namespace Yamadev.YamaStream
             _blitTexture.wrapMode = TextureWrapMode.Clamp;
         }
 
-        public Texture Texture
+        public override Texture Texture
         {
             get
             {

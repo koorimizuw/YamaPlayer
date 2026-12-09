@@ -15,7 +15,7 @@ namespace Yamadev.YamaStream
     public partial class Controller : Listener
     {
         [SerializeField] Animator _videoPlayerAnimator;
-        [SerializeField] VideoPlayerHandle[] _videoPlayerHandles;
+        [SerializeField] PlayerHandle[] _videoPlayerHandles;
         [SerializeField] Permission _permission;
         [SerializeField] float _retryAfterSeconds = 5.1f;
         [SerializeField] int _maxErrorRetry = 5;
@@ -62,7 +62,7 @@ namespace Yamadev.YamaStream
             initializeScreen();
             UpdateAudio();
             UpdateAudioLink();
-            foreach (VideoPlayerHandle handle in _videoPlayerHandles)
+            foreach (PlayerHandle handle in _videoPlayerHandles)
                 handle.Listener = this;
             _initialized = true;
         }
@@ -89,11 +89,11 @@ namespace Yamadev.YamaStream
             }
         }
 
-        public VideoPlayerHandle VideoPlayerHandle
+        public PlayerHandle VideoPlayerHandle
         {
             get
             {
-                foreach (VideoPlayerHandle handle in _videoPlayerHandles)
+                foreach (PlayerHandle handle in _videoPlayerHandles)
                     if (handle.VideoPlayerType == _videoPlayerType) return handle;
                 return null;
             }
@@ -166,7 +166,7 @@ namespace Yamadev.YamaStream
             set
             {
                 _loop = value;
-                foreach (VideoPlayerHandle handle in _videoPlayerHandles) handle.Loop = _loop;
+                foreach (PlayerHandle handle in _videoPlayerHandles) handle.Loop = _loop;
 #if AUDIOLINK_V1
                 if (_audioLink != null && _useAudioLink)
                     _audioLink.SetMediaLoop(_loop ? MediaLoop.LoopOne : MediaLoop.None);
@@ -411,6 +411,7 @@ namespace Yamadev.YamaStream
                     RequestSerialization();
                 }
             }
+            clearScreens();
             foreach (Listener listener in _listeners) listener.OnVideoStop();
             PrintLog($"{_videoPlayerType}: Video stop.");
         }
