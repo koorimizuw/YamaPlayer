@@ -361,7 +361,7 @@ namespace Yamadev.YamaStream.Editor
                                     UnityEngine.Object current = _autoPlayClip.objectReferenceValue;
                                     using (new EditorGUILayout.HorizontalScope())
                                     {
-                                        UnityEngine.Object selected = EditorGUILayout.ObjectField("Clip", current, typeof(UnityEngine.Object), false);
+                                        UnityEngine.Object selected = EditorGUILayout.ObjectField("Clip", current, LocalFileBuildProcess.SlotType(current), false);
                                         if (selected == null || LocalFileBuildProcess.IsSupported(selected)) _autoPlayClip.objectReferenceValue = selected;
                                         if (LocalFileBuildProcess.NeedsStreaming(current) && GUILayout.Button(LocalFileBuildProcess.StreamingButton, GUILayout.ExpandWidth(false)))
                                             EditorApplication.delayCall += () => LocalFileBuildProcess.SetStreaming(current);

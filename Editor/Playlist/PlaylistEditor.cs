@@ -176,7 +176,7 @@ namespace Yamadev.YamaStream.Editor
                         {
                             Rect clipRect = rect;
                             if (LocalFileBuildProcess.NeedsStreaming(clip)) clipRect.xMax -= GUI.skin.button.CalcSize(LocalFileBuildProcess.StreamingButton).x + EditorGUIUtility.standardVerticalSpacing;
-                            UnityEngine.Object selected = EditorGUI.ObjectField(clipRect, "Clip", clip, typeof(UnityEngine.Object), false);
+                            UnityEngine.Object selected = EditorGUI.ObjectField(clipRect, "Clip", clip, LocalFileBuildProcess.SlotType(clip), false);
                             if (selected == null || LocalFileBuildProcess.IsSupported(selected)) clip = selected;
                         }
                         else url = EditorGUI.TextField(rect, "Url", track.Url);
