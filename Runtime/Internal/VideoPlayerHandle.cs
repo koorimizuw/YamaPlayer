@@ -17,6 +17,7 @@ namespace Yamadev.YamaStream
         // [SerializeField] bool _fixFlicker;
         [SerializeField] Material _blitMaterial;
         [SerializeField] VideoPlayerHandle _fallbackHandle;
+        [SerializeField] Animator _animator;
         BaseVRCVideoPlayer _baseVideoPlayer;
         Renderer _renderer;
         MaterialPropertyBlock _properties;
@@ -28,6 +29,9 @@ namespace Yamadev.YamaStream
         bool _stopped = true;
         bool _loading;
         float _lastLoaded;
+        float _speed = 1f;
+        int _maxResolution;
+        bool _animatorBound;
 
         void Start()
         {
@@ -131,6 +135,38 @@ namespace Yamadev.YamaStream
                 }
                 BaseVideoPlayer.Loop = value;
             }
+        }
+
+        public override float Speed
+        {
+            get => _speed;
+            set
+            {
+                _speed = value;
+                setAnimatorFloat("Speed", value);
+            }
+        }
+
+        public override int MaxResolution
+        {
+            get => _maxResolution;
+            set
+            {
+                _maxResolution = value;
+                setAnimatorFloat("Resolution", value / 4320f);
+            }
+        }
+
+        void setAnimatorFloat(string name, float value)
+        {
+            if (_animator == null) return;
+            if (!_animatorBound)
+            {
+                _animator.Rebind();
+                _animatorBound = true;
+            }
+            _animator.SetFloat(name, value);
+            _animator.Update(0f);
         }
 
         public override float VideoTime

@@ -19,11 +19,13 @@ namespace Yamadev.YamaStream
         public static bool IsValidUrl(this string url)
         {
             if (string.IsNullOrEmpty(url)) return false;
-            string[] vaildProtocols = { "http", "https", "rtsp", "rtmp", "rtspt", "rtspu", "rtmps", "rtsps" };
+            string[] vaildProtocols = { "http", "https", "rtsp", "rtmp", "rtspt", "rtspu", "rtmps", "rtsps", "file" };
             return Array.IndexOf(vaildProtocols, url.GetProtocol()) >= 0;
         }
 
         public static bool IsValid(this VRCUrl url) => url.Get().IsValidUrl();
+
+        public static bool IsLocalFileUrl(this string url) => url.GetProtocol() == "file";
 
         public static string GetSubString(string str, char end)
         {
