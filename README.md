@@ -20,6 +20,8 @@ YamaPlayerはVRChatで使うことを想定して作られた動画プレイヤ�
 
 🌟YouTube、Twitterなど動画の再生  
 🌟YouTube Live、Twitchなどストリーミング配信の再生  
+🌟ローカル動画ファイルの再生  
+🌟画像表示  
 🌟YouTube、Twitchの動画のタイトルの自動ロード  
 🌟再生速度変更  
 🌟区間リピート再生  

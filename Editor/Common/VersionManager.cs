@@ -28,6 +28,7 @@ namespace Yamadev.YamaStream.Editor
 
         static VersionManager()
         {
+            GetVersionInfo();
             CheckUpdate();
             if (HasNewVersion && AutoUpdate) UpdatePackage();
         }

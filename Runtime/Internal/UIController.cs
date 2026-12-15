@@ -339,22 +339,22 @@ namespace Yamadev.YamaStream.UI
         public void PlayUrlTop() => PlayUrlBase(_urlInputFieldTop);
         public void PlayUrlBase(VRCUrlInputField urlInputField)
         {
-            if (urlInputField == null || !urlInputField.GetUrl().Get().IsValidUrl() || !CheckPermission()) 
+            if (urlInputField == null || !urlInputField.GetUrl().Get().IsValidUrl() || urlInputField.GetUrl().Get().IsLocalFileUrl() || !CheckPermission()) 
             { 
                 urlInputField.SetUrl(VRCUrl.Empty); 
                 return; 
             }
-            if (_controller.Stopped && !_controller.IsLoading || _modal == null) 
+            if (_modal == null) 
             {
                 _controller.TakeOwnership();
-                _controller.PlayTrack(Track.New(_controller.VideoPlayerType, "", urlInputField.GetUrl()));
+                _controller.PlayTrack(Track.New(urlPlayerType, "", urlInputField.GetUrl()));
                 urlInputField.SetUrl(VRCUrl.Empty);
                 return; 
             }
             if (_modal != null)
             {
                 _modal.Title = i18n.GetValue("playUrl");
-                _modal.Message = i18n.GetValue("confirmPlayUrlMessage");
+                _modal.Message = _controller.Stopped && !_controller.IsLoading ? string.Empty : i18n.GetValue("confirmPlayUrlMessage");
                 _modal.CancelText = i18n.GetValue("cancel");
                 _modal.ExecuteText = i18n.GetValue("confirmAddQueue");
                 _modal.Execute2Text = i18n.GetValue("confirmPlayUrl");
@@ -368,13 +368,15 @@ namespace Yamadev.YamaStream.UI
             }
         }
 
+        VideoPlayerType urlPlayerType => _controller.VideoPlayerType == VideoPlayerType.LocalFile ? VideoPlayerType.AVProVideoPlayer : _controller.VideoPlayerType;
+
         public void ShowVideoPlayerSelector()
         {
             if (_modalVideoPlayerSelector != null)
             {
-                if (_modalUnityPlayer != null) _modalUnityPlayer.isOn = _controller.VideoPlayerType == VideoPlayerType.UnityVideoPlayer;
-                if (_modalAVProPlayer != null) _modalAVProPlayer.isOn = _controller.VideoPlayerType == VideoPlayerType.AVProVideoPlayer;
-                if (_modalImageViewer != null) _modalImageViewer.isOn = _controller.VideoPlayerType == VideoPlayerType.ImageViewer;
+                if (_modalUnityPlayer != null) _modalUnityPlayer.isOn = urlPlayerType == VideoPlayerType.UnityVideoPlayer;
+                if (_modalAVProPlayer != null) _modalAVProPlayer.isOn = urlPlayerType == VideoPlayerType.AVProVideoPlayer;
+                if (_modalImageViewer != null) _modalImageViewer.isOn = urlPlayerType == VideoPlayerType.ImageViewer;
                 _modalVideoPlayerSelector.gameObject.SetActive(true);
             }
         }
@@ -388,7 +390,7 @@ namespace Yamadev.YamaStream.UI
             if (_modalUnityPlayer != null && _modalUnityPlayer.isOn) return VideoPlayerType.UnityVideoPlayer;
             if (_modalAVProPlayer != null && _modalAVProPlayer.isOn) return VideoPlayerType.AVProVideoPlayer;
             if (_modalImageViewer != null && _modalImageViewer.isOn) return VideoPlayerType.ImageViewer;
-            return _controller.VideoPlayerType;
+            return urlPlayerType;
         }
 
         public void AddUrlToQueueEvent() => AddUrlToQueueEventBase(_urlInputField);
@@ -845,7 +847,7 @@ namespace Yamadev.YamaStream.UI
 
         public void AddDynamicPlaylist()
         {
-            if (_dynamicPlaylistUrlInput == null || !_dynamicPlaylistUrlInput.GetUrl().IsValid()) return;
+            if (_dynamicPlaylistUrlInput == null || !_dynamicPlaylistUrlInput.GetUrl().IsValid() || _dynamicPlaylistUrlInput.GetUrl().Get().IsLocalFileUrl()) return;
             _controller.TakeOwnership();
             _controller.AddDynamicPlaylist(_dynamicPlaylistUrlInput.GetUrl());
             _dynamicPlaylistUrlInput.SetUrl(VRCUrl.Empty);

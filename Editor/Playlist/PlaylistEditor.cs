@@ -170,13 +170,33 @@ namespace Yamadev.YamaStream.Editor
                         rect.y += EditorGUIUtility.standardVerticalSpacing + EditorGUIUtility.singleLineHeight;
                         string title = EditorGUI.TextField(rect, Localization.Get("title"), track.Title);
                         rect.y += EditorGUIUtility.standardVerticalSpacing + EditorGUIUtility.singleLineHeight;
-                        string url = EditorGUI.TextField(rect, "Url", track.Url);
+                        string url = track.Url;
+                        UnityEngine.Object clip = track.Clip;
+                        if (track.Mode == VideoPlayerType.LocalFile)
+                        {
+                            Rect clipRect = rect;
+                            if (LocalFileBuildProcess.NeedsStreaming(clip)) clipRect.xMax -= GUI.skin.button.CalcSize(LocalFileBuildProcess.StreamingButton).x + EditorGUIUtility.standardVerticalSpacing;
+                            UnityEngine.Object selected = EditorGUI.ObjectField(clipRect, "Clip", clip, typeof(UnityEngine.Object), false);
+                            if (selected == null || LocalFileBuildProcess.IsSupported(selected)) clip = selected;
+                        }
+                        else url = EditorGUI.TextField(rect, "Url", track.Url);
                         if (check.changed)
                         {
                             track.Mode = mode;
                             track.Title = title;
                             track.Url = url;
+                            track.Clip = clip;
                             _isDirty = true;
+                        }
+                    }
+                    if (track.Mode == VideoPlayerType.LocalFile && LocalFileBuildProcess.NeedsStreaming(track.Clip))
+                    {
+                        Rect buttonRect = rect;
+                        buttonRect.xMin = rect.xMax - GUI.skin.button.CalcSize(LocalFileBuildProcess.StreamingButton).x;
+                        if (GUI.Button(buttonRect, LocalFileBuildProcess.StreamingButton))
+                        {
+                            UnityEngine.Object target = track.Clip;
+                            EditorApplication.delayCall += () => LocalFileBuildProcess.SetStreaming(target);
                         }
                     }
                     EditorGUIUtility.labelWidth = labelWidth;
@@ -311,6 +331,7 @@ namespace Yamadev.YamaStream.Editor
                     tracks.GetArrayElementAtIndex(j).FindPropertyRelative("Mode").intValue = (int)playlist.Tracks[j].Mode;
                     tracks.GetArrayElementAtIndex(j).FindPropertyRelative("Title").stringValue = playlist.Tracks[j].Title;
                     tracks.GetArrayElementAtIndex(j).FindPropertyRelative("Url").stringValue = playlist.Tracks[j].Url;
+                    tracks.GetArrayElementAtIndex(j).FindPropertyRelative("Clip").objectReferenceValue = playlist.Tracks[j].Clip;
                 }
                 serializedObject.ApplyModifiedProperties();
                 obj.SetActive(playlist.Active);
@@ -340,6 +361,8 @@ namespace Yamadev.YamaStream.Editor
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return;
             string jsonStr = File.ReadAllText(filePath);
             Playlists imported = JsonUtility.FromJson<Playlists>(jsonStr);
+            foreach (Playlist playlist in imported.playlists)
+                foreach (PlaylistTrack track in playlist.Tracks) track.Clip = null;
             _playlists.AddRange(imported.playlists);
             _isDirty = true;
             GeneratePlaylistsView();

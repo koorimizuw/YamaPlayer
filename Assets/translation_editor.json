@@ -145,7 +145,9 @@
     "failedToStartYtdlpProcess": "yt-dlpのプロセスを開始できませんでした。",
     "exceptionOccurredWhileExtractingPlaylist": "プレイリストの取得中に例外が発生しました。",
     "extractingPlaylistFrom": "プレイリストを取得中",
-    "ytDlpReturnedEmptyOutput": "yt-dlpの出力は空です。"
+    "ytDlpReturnedEmptyOutput": "yt-dlpの出力は空です。",
+    "changeToStreaming": "Streamingに変更",
+    "changeToStreamingDesc": "Load TypeがStreamingでない音声は、再生開始時に全体を読み込むため一瞬固まることがあります。押すと取り込み設定をStreamingに変更します。"
   },
   "en-US": {
     "ui": "UI",
@@ -293,7 +295,9 @@
     "failedToStartYtdlpProcess": "Failed to start yt-dlp process.",
     "exceptionOccurredWhileExtractingPlaylist": "An exception occurred while extracting playlist.",
     "extractingPlaylistFrom": "Extracting playlist from",
-    "ytDlpReturnedEmptyOutput": "yt-dlp returned empty output."
+    "ytDlpReturnedEmptyOutput": "yt-dlp returned empty output.",
+    "changeToStreaming": "Use Streaming",
+    "changeToStreamingDesc": "Audio whose Load Type is not Streaming is loaded as a whole when playback starts, which can freeze the world for a moment. Click to change the import setting to Streaming."
   },
   "zh-CN": {
     "ui": "UI",
@@ -441,7 +445,9 @@
     "failedToStartYtdlpProcess": "启动yt-dlp进程失败。",
     "exceptionOccurredWhileExtractingPlaylist": "提取播放列表时发生异常。",
     "extractingPlaylistFrom": "提取播放列表",
-    "ytDlpReturnedEmptyOutput": "yt-dlp返回空输出。"
+    "ytDlpReturnedEmptyOutput": "yt-dlp返回空输出。",
+    "changeToStreaming": "改为 Streaming",
+    "changeToStreamingDesc": "Load Type 不是 Streaming 的音频会在开始播放时整体加载，可能导致短暂卡顿。点击后将导入设置改为 Streaming。"
   },
   "zh-TW": {
     "ui": "UI",
@@ -589,7 +595,9 @@
     "failedToStartYtdlpProcess": "啟動yt-dlp進程失敗。",
     "exceptionOccurredWhileExtractingPlaylist": "提取播放列表時發生異常。",
     "extractingPlaylistFrom": "提取播放列表",
-    "ytDlpReturnedEmptyOutput": "yt-dlp返回空輸出。"
+    "ytDlpReturnedEmptyOutput": "yt-dlp返回空輸出。",
+    "changeToStreaming": "改為 Streaming",
+    "changeToStreamingDesc": "Load Type 不是 Streaming 的音訊會在開始播放時整體載入，可能導致短暫卡頓。點擊後將匯入設定改為 Streaming。"
   },
   "ko-KR": {
     "ui": "UI",
@@ -737,7 +745,9 @@
     "failedToStartYtdlpProcess": "yt-dlp 프로세스 시작 실패.",
     "exceptionOccurredWhileExtractingPlaylist": "재생 목록 추출 중 예외 발생.",
     "extractingPlaylistFrom": "재생 목록 추출",
-    "ytDlpReturnedEmptyOutput": "yt-dlp가 빈 출력을 반환했습니다."
+    "ytDlpReturnedEmptyOutput": "yt-dlp가 빈 출력을 반환했습니다.",
+    "changeToStreaming": "Streaming으로 변경",
+    "changeToStreamingDesc": "Load Type이 Streaming이 아닌 오디오는 재생을 시작할 때 전체를 불러오기 때문에 잠시 멈출 수 있습니다. 누르면 임포트 설정을 Streaming으로 변경합니다."
   },
   "es-CL": {
     "ui": "Interfaz",
@@ -865,6 +875,8 @@
     "syncSettings": "Configuración de Sincronización",
     "localMode": "Modo Local",
     "useVRCLV": "Usar Light Volume TVGI",
-    "vrclvNotImported": "Light Volume no está importado."
+    "vrclvNotImported": "Light Volume no está importado.",
+    "changeToStreaming": "Usar Streaming",
+    "changeToStreamingDesc": "El audio cuyo Load Type no es Streaming se carga completo al iniciar la reproducción, lo que puede congelar el mundo por un momento. Haz clic para cambiar el ajuste de importación a Streaming."
   }
 }

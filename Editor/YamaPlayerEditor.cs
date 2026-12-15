@@ -48,6 +48,7 @@ namespace Yamadev.YamaStream.Editor
         SerializedProperty _autoPlayVideoPlayerType;
         SerializedProperty _autoPlayVideoTitle;
         SerializedProperty _autoPlayVideoUrl;
+        SerializedProperty _autoPlayClip;
         SerializedProperty _autoPlayPlaylistIndex;
         SerializedProperty _autoPlayPlaylistTrackIndex;
         SerializedProperty _autoPlayDelay;
@@ -106,6 +107,7 @@ namespace Yamadev.YamaStream.Editor
                 _autoPlayVideoPlayerType = _autoPlaySerializedObject.FindProperty("_videoPlayerType");
                 _autoPlayVideoTitle = _autoPlaySerializedObject.FindProperty("_title");
                 _autoPlayVideoUrl = _autoPlaySerializedObject.FindProperty("_url");
+                _autoPlayClip = _autoPlaySerializedObject.FindProperty("_clip");
                 _autoPlayPlaylistIndex = _autoPlaySerializedObject.FindProperty("_playlistIndex");
                 _autoPlayPlaylistTrackIndex = _autoPlaySerializedObject.FindProperty("_playlistTrackIndex");
                 _autoPlayDelay = _autoPlaySerializedObject.FindProperty("_delay");
@@ -354,7 +356,18 @@ namespace Yamadev.YamaStream.Editor
                             case AutoPlayMode.FromTrack:
                                 EditorGUILayout.PropertyField(_autoPlayVideoPlayerType, Localization.GetLayout("videoPlayerType"));
                                 EditorGUILayout.PropertyField(_autoPlayVideoTitle, Localization.GetLayout("title"));
-                                EditorGUILayout.PropertyField(_autoPlayVideoUrl);
+                                if ((VideoPlayerType)_autoPlayVideoPlayerType.intValue == VideoPlayerType.LocalFile)
+                                {
+                                    UnityEngine.Object current = _autoPlayClip.objectReferenceValue;
+                                    using (new EditorGUILayout.HorizontalScope())
+                                    {
+                                        UnityEngine.Object selected = EditorGUILayout.ObjectField("Clip", current, typeof(UnityEngine.Object), false);
+                                        if (selected == null || LocalFileBuildProcess.IsSupported(selected)) _autoPlayClip.objectReferenceValue = selected;
+                                        if (LocalFileBuildProcess.NeedsStreaming(current) && GUILayout.Button(LocalFileBuildProcess.StreamingButton, GUILayout.ExpandWidth(false)))
+                                            EditorApplication.delayCall += () => LocalFileBuildProcess.SetStreaming(current);
+                                    }
+                                }
+                                else EditorGUILayout.PropertyField(_autoPlayVideoUrl);
                                 break;
                             case AutoPlayMode.FromPlaylist:
                                 _playlists = _target.GetComponentsInChildren<PlayList>();

@@ -5,6 +5,7 @@ namespace Yamadev.YamaStream
     {
         UnityVideoPlayer,
         AVProVideoPlayer,
-        ImageViewer
+        ImageViewer,
+        LocalFile
     }
 }

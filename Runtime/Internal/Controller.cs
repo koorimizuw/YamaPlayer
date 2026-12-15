@@ -14,7 +14,6 @@ namespace Yamadev.YamaStream
     [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
     public partial class Controller : Listener
     {
-        [SerializeField] Animator _videoPlayerAnimator;
         [SerializeField] PlayerHandle[] _videoPlayerHandles;
         [SerializeField] Permission _permission;
         [SerializeField] float _retryAfterSeconds = 5.1f;
@@ -58,7 +57,6 @@ namespace Yamadev.YamaStream
         {
             if (_initialized) return;
             Loop = _loop;
-            _videoPlayerAnimator.Rebind();
             initializeScreen();
             UpdateAudio();
             UpdateAudioLink();
@@ -179,8 +177,7 @@ namespace Yamadev.YamaStream
 
         public void UpdateSpeed()
         {
-            _videoPlayerAnimator.SetFloat("Speed", _speed);
-            _videoPlayerAnimator.Update(0f);
+            foreach (PlayerHandle handle in _videoPlayerHandles) handle.Speed = _speed;
             if (!_stopped && _videoPlayerType == VideoPlayerType.AVProVideoPlayer && !VideoPlayerHandle.UseFallbackHandle)
                 SendCustomEventDelayedFrames(nameof(Reload), 1);
             UpdateAudio();
@@ -334,7 +331,7 @@ namespace Yamadev.YamaStream
         {
             Track track = Track.New(_targetPlayer, _title, _url, _originalUrl);
             foreach (Listener listener in _listeners) listener.OnTrackSynced(track.GetUrl());
-            if (track.GetUrl() != Track.GetUrl())
+            if (track.GetUrl() != Track.GetUrl() || track.GetVRCUrl().Get() != Track.GetVRCUrl().Get())
             {
                 Stopped = true;
                 PlayTrack(track);

@@ -10,6 +10,7 @@ namespace Yamadev.YamaStream.Script
         public VideoPlayerType Mode;
         public string Title;
         public string Url;
+        public UnityEngine.Object Clip;
     }
 
     public class PlayList : MonoBehaviour

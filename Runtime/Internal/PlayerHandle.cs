@@ -33,6 +33,18 @@ namespace Yamadev.YamaStream
         public abstract float VideoTime { get; set; }
         public abstract Texture Texture { get; }
 
+        public virtual float Speed
+        {
+            get => 1f;
+            set { }
+        }
+
+        public virtual int MaxResolution
+        {
+            get => 0;
+            set { }
+        }
+
         public abstract void PlayUrl(VRCUrl url);
         public abstract void Play();
         public abstract void Pause();

@@ -14,6 +14,8 @@ namespace Yamadev.YamaStream
         [SerializeField] VideoPlayerType _videoPlayerType;
         [SerializeField] string _title;
         [SerializeField] VRCUrl _url;
+        [SerializeField] string _originalUrl = string.Empty;
+        [SerializeField] Object _clip;
         [SerializeField] int _playlistIndex = 0;
         [SerializeField] int _playlistTrackIndex = 0;
 
@@ -29,7 +31,7 @@ namespace Yamadev.YamaStream
             switch(_autoPlayMode)
             {
                 case AutoPlayMode.FromTrack:
-                    Track track = Track.New(_videoPlayerType, _title, _url);
+                    Track track = Track.New(_videoPlayerType, _title, _url, _originalUrl);
                     _controller.PlayTrack(track);
                     break;
                 case AutoPlayMode.FromPlaylist:

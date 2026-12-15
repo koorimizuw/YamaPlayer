@@ -32,8 +32,8 @@ namespace Yamadev.YamaStream.Editor
                     udon.SetProgramVariable("_playlistName", playlist.Name);
                     udon.SetProgramVariable("_videoPlayerTypes", playlist.Tracks.Select(tr => ((VideoPlayerType)(int)tr.Mode)).ToArray());
                     udon.SetProgramVariable("_titles", playlist.Tracks.Select(tr => tr.Title).ToArray());
-                    udon.SetProgramVariable("_urls", playlist.Tracks.Select(tr => new VRCUrl(tr.Url)).ToArray());
-                    udon.SetProgramVariable("_originalUrls", playlist.Tracks.Select(tr => "").ToArray());
+                    udon.SetProgramVariable("_urls", playlist.Tracks.Select(tr => new VRCUrl(tr.Mode == VideoPlayerType.LocalFile ? LocalFileBuildProcess.GetKey(tr.Clip) : tr.Url)).ToArray());
+                    udon.SetProgramVariable("_originalUrls", playlist.Tracks.Select(tr => tr.Mode == VideoPlayerType.LocalFile ? LocalFileBuildProcess.GetName(tr.Clip) : "").ToArray());
                     results.Add(udon);
                 }
 

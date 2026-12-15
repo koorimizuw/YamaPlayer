@@ -40,9 +40,8 @@ namespace Yamadev.YamaStream
             {
                 bool valueChanged = value != _maxResolution;
                 _maxResolution = value;
-                _videoPlayerAnimator.SetFloat("Resolution", value / 4320f);
-                _videoPlayerAnimator.Update(0f);
-                if (!_stopped) SendCustomEventDelayedFrames(nameof(Reload), 1);
+                foreach (PlayerHandle handle in _videoPlayerHandles) handle.MaxResolution = value;
+                if (!_stopped && _videoPlayerType != VideoPlayerType.LocalFile) SendCustomEventDelayedFrames(nameof(Reload), 1);
                 foreach (Listener listener in _listeners) listener.OnMaxResolutionChanged();
             }
         }
