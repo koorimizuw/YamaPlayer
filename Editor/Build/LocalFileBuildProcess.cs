@@ -6,7 +6,6 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Video;
 using VRC.SDKBase;
 using Yamadev.YamaStream.Script;
 using Object = UnityEngine.Object;
@@ -72,11 +71,8 @@ namespace Yamadev.YamaStream.Editor
                     {
                         if (!playlist.Active) continue;
                         foreach (PlaylistTrack track in playlist.Tracks)
-                        {
-                            if (track.Mode != VideoPlayerType.LocalFile) continue;
-                            if (track.Clip is VideoClip) WarnVideoClip(track.Clip, player);
-                            else if (IsSupported(track.Clip) && !clips.Contains(track.Clip)) clips.Add(track.Clip);
-                        }
+                            if (track.Mode == VideoPlayerType.LocalFile && IsSupported(track.Clip) && !clips.Contains(track.Clip))
+                                clips.Add(track.Clip);
                     }
 
                 AutoPlay autoPlay = player.GetComponentInChildren<AutoPlay>(true);
@@ -86,8 +82,7 @@ namespace Yamadev.YamaStream.Editor
                     if (Convert.ToInt32(autoPlay.GetProgramVariable("_autoPlayMode")) == (int)AutoPlayMode.FromTrack
                         && Convert.ToInt32(autoPlay.GetProgramVariable("_videoPlayerType")) == (int)VideoPlayerType.LocalFile)
                     {
-                        if (clip is VideoClip) WarnVideoClip(clip, player);
-                        else if (IsSupported(clip) && !clips.Contains(clip)) clips.Add(clip);
+                        if (IsSupported(clip) && !clips.Contains(clip)) clips.Add(clip);
                         autoPlay.SetProgramVariable("_url", new VRCUrl(GetKey(clip)));
                         autoPlay.SetProgramVariable("_originalUrl", GetName(clip));
                     }
@@ -100,11 +95,6 @@ namespace Yamadev.YamaStream.Editor
 
                 Generate(handle, clips);
             }
-        }
-
-        static void WarnVideoClip(Object clip, Object context)
-        {
-            Debug.LogWarning($"[YamaStream] {Localization.Get("localFileVideoNotSupported")} ({clip.name})", context);
         }
 
         void Generate(LocalFileHandle handle, List<Object> clips)
